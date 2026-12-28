@@ -22,6 +22,7 @@ import { DiscountsModule } from './discounts/discounts.module';
 import { MediaModule } from './media/media.module';
 import { BannersModule } from './banners/banners.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { I18nModule } from './i18n/i18n.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { InventoryModule } from './inventory/inventory.module';
     MediaModule,
     BannersModule,
     InventoryModule,
+    I18nModule,
   ],
   controllers: [AppController],
   providers: [
