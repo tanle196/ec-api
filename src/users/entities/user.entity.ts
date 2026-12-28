@@ -19,6 +19,10 @@ export class User extends AbstractBaseEntity {
   @Column({ nullable: true })
   avatar!: string;
 
+  /** Preferred language for emails; kept in sync with the request locale. */
+  @Column({ type: 'varchar', length: 5, default: 'vi' })
+  locale!: string;
+
   @OneToMany(() => Identity, (identity) => identity.user)
   identities!: Identity[];
 

@@ -23,6 +23,10 @@ export class UsersService {
     private readonly permissionRepo: Repository<Permission>,
   ) {}
 
+  async updateLocale(id: string, locale: string): Promise<void> {
+    await this.repo.update({ id }, { locale });
+  }
+
   findById(id: string): Promise<User | null> {
     return this.repo.findOne({ where: { id } });
   }
