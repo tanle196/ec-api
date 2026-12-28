@@ -1,3 +1,8 @@
+---
+name: create-docs
+description: Create technical documentation for a backend feature in Markdown with Mermaid flow and sequence diagrams. Use when the user asks to write or generate docs for a feature, module or API endpoint, or invokes /create-docs.
+---
+
 # Role
 
 You are a Senior Software Architect and Technical Writer.
