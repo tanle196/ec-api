@@ -290,10 +290,14 @@ export class RefundRequestsService {
       const user = await this.usersService.findById(refundRequest.requested_by);
       if (!user) return;
 
-      await this.mailService.sendRefundRequestReceived(user.email, {
-        reason: refundRequest.reason,
-        amount: Number(refundRequest.amount),
-      });
+      await this.mailService.sendRefundRequestReceived(
+        user.email,
+        {
+          reason: refundRequest.reason,
+          amount: Number(refundRequest.amount),
+        },
+        user.locale,
+      );
     } catch (error) {
       this.logger.error(
         `Failed to send refund request received email for request ${refundRequest.id}`,
@@ -308,17 +312,25 @@ export class RefundRequestsService {
       if (!user) return;
 
       if (refundRequest.status === RefundRequestStatus.APPROVED) {
-        await this.mailService.sendRefundRequestApproved(user.email, {
-          reason: refundRequest.reason,
-          amount: Number(refundRequest.amount),
-          adminNote: refundRequest.adminNote ?? undefined,
-        });
+        await this.mailService.sendRefundRequestApproved(
+          user.email,
+          {
+            reason: refundRequest.reason,
+            amount: Number(refundRequest.amount),
+            adminNote: refundRequest.adminNote ?? undefined,
+          },
+          user.locale,
+        );
       } else if (refundRequest.status === RefundRequestStatus.REJECTED) {
-        await this.mailService.sendRefundRequestRejected(user.email, {
-          reason: refundRequest.reason,
-          amount: Number(refundRequest.amount),
-          adminNote: refundRequest.adminNote ?? undefined,
-        });
+        await this.mailService.sendRefundRequestRejected(
+          user.email,
+          {
+            reason: refundRequest.reason,
+            amount: Number(refundRequest.amount),
+            adminNote: refundRequest.adminNote ?? undefined,
+          },
+          user.locale,
+        );
       }
     } catch (error) {
       this.logger.error(

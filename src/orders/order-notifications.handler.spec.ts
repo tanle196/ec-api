@@ -22,7 +22,7 @@ describe('OrderNotificationsHandler', () => {
 
   const build = (
     found: object | null = order,
-    user: object | null = { email: 'a@x.vn' },
+    user: object | null = { email: 'a@x.vn', locale: 'en' },
   ) => {
     const outbox = { register: jest.fn() };
     const mail = {
@@ -57,6 +57,7 @@ describe('OrderNotificationsHandler', () => {
         total: 64.97,
         items: [expect.objectContaining({ unitPrice: 19.99, quantity: 3 })],
       }),
+      'en',
     );
   });
 
@@ -69,11 +70,15 @@ describe('OrderNotificationsHandler', () => {
         toStatus: 'confirmed',
       },
     } as never);
-    expect(mail.sendOrderStatusUpdate).toHaveBeenCalledWith('a@x.vn', {
-      orderNumber: 'ORD-1',
-      fromStatus: 'pending',
-      toStatus: 'confirmed',
-    });
+    expect(mail.sendOrderStatusUpdate).toHaveBeenCalledWith(
+      'a@x.vn',
+      {
+        orderNumber: 'ORD-1',
+        fromStatus: 'pending',
+        toStatus: 'confirmed',
+      },
+      'en',
+    );
   });
 
   it('lets a mail failure propagate so the outbox retries', async () => {
