@@ -17,7 +17,7 @@ export class AuthPolicy {
   assertAdminRole(roles: string[]): void {
     if (!roles.some((role) => AuthPolicy.ADMIN_ROLES.includes(role))) {
       throw new ForbiddenException(
-        'Tài khoản không có quyền truy cập trang quản trị',
+        'This account is not allowed to access the admin portal',
       );
     }
   }

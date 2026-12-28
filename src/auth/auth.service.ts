@@ -20,6 +20,7 @@ import { MailService } from '@/mail/mail.service';
 import { UsersService } from '@/users/users.service';
 import { generateUserCode } from '@/users/utils/user-code.util';
 import { AuthPolicy } from './policies/auth.policy';
+import { LocaleContext } from '@/i18n/locale.context';
 
 @Injectable()
 export class AuthService {
@@ -62,6 +63,7 @@ export class AuthService {
     id: string;
   }): Promise<{ accessToken: string; refreshToken: string }> {
     const userProfile = await this.userService.getUserProfile(id);
+    await this.rememberLocale(id);
     const payload = {
       sub: id,
       email: userProfile?.email,
@@ -91,6 +93,13 @@ export class AuthService {
     );
 
     return { accessToken, refreshToken };
+  }
+
+  /** Keeps the user's email language in sync with the site they use. */
+  private async rememberLocale(userId: string): Promise<void> {
+    const locale = LocaleContext.getIfSet();
+    if (!locale) return;
+    await this.userService.updateLocale(userId, locale);
   }
 
   async adminLogin({
@@ -276,7 +285,11 @@ export class AuthService {
         const identityRepo = manager.getRepository(Identity);
 
         const newUser = await userRepo.save(
-          userRepo.create({ email, userCode: generateUserCode() }),
+          userRepo.create({
+            email,
+            userCode: generateUserCode(),
+            locale: LocaleContext.get(),
+          }),
         );
 
         await identityRepo.save(
