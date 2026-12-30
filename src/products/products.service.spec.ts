@@ -23,6 +23,7 @@ describe('ProductsService', () => {
 
   const buildService = () => {
     const qb = {
+      leftJoinAndSelect: jest.fn().mockReturnThis(),
       andWhere: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
       skip: jest.fn().mockReturnThis(),

@@ -65,6 +65,12 @@ export class ProductListItemDto {
   @ApiProperty() sku!: string;
   @ApiProperty({ enum: ProductStatus }) status!: ProductStatus;
   @ApiProperty() isFeatured!: boolean;
+  @ApiProperty({
+    type: ProductImageResponseDto,
+    nullable: true,
+    description: 'Primary image, or null when the product has no images',
+  })
+  image!: ProductImageResponseDto | null;
   @ApiProperty() createdAt!: Date;
   @ApiProperty() updatedAt!: Date;
 }

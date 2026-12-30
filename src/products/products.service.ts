@@ -124,7 +124,9 @@ export class ProductsService {
       isFeatured,
     } = query;
 
-    const qb = this.productRepo.createQueryBuilder('p');
+    const qb = this.productRepo
+      .createQueryBuilder('p')
+      .leftJoinAndSelect('p.images', 'image');
 
     if (name) qb.andWhere('p.name ILIKE :name', { name: `%${name}%` });
     if (category_id)
