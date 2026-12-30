@@ -24,7 +24,12 @@ export class CartsService {
   async getCart(userId: string): Promise<Cart> {
     let cart = await this.cartRepo.findOne({
       where: { user_id: userId },
-      relations: ['items', 'items.variant'],
+      relations: [
+        'items',
+        'items.variant',
+        'items.variant.product',
+        'items.variant.product.images',
+      ],
     });
 
     if (!cart) {

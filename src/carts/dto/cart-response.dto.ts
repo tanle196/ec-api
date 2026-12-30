@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ProductImageResponseDto } from '@/products/dto/product-response.dto';
 
 export class CartItemVariantDto {
   @ApiProperty() id!: string;
@@ -19,6 +20,13 @@ export class CartItemResponseDto {
   @ApiProperty() cart_id!: string;
   @ApiProperty() variant_id!: string;
   @ApiProperty({ type: CartItemVariantDto }) variant!: CartItemVariantDto;
+  @ApiProperty({
+    type: ProductImageResponseDto,
+    nullable: true,
+    description:
+      'Image of the variant, else of the product, or null when there is none',
+  })
+  image!: ProductImageResponseDto | null;
   @ApiProperty() quantity!: number;
   @ApiProperty() createdAt!: Date;
   @ApiProperty() updatedAt!: Date;
