@@ -49,7 +49,12 @@ describe('CartsService', () => {
       await expect(service.getCart('user-1')).resolves.toBe(cart);
       expect(cartRepo.findOne).toHaveBeenCalledWith({
         where: { user_id: 'user-1' },
-        relations: ['items', 'items.variant'],
+        relations: [
+          'items',
+          'items.variant',
+          'items.variant.product',
+          'items.variant.product.images',
+        ],
       });
     });
 

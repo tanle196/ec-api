@@ -5,7 +5,9 @@ import {
 } from '../dto/cart-response.dto';
 import { CartItem } from '../entities/cart-item.entity';
 import { Cart } from '../entities/cart.entity';
+import { ProductImageResponseDto } from '@/products/dto/product-response.dto';
 import { ProductVariant } from '@/products/entities/product-variant.entity';
+import { ProductMapper } from '@/products/mapper/product.mapper';
 
 export class CartMapper {
   static toVariant = (variant: ProductVariant): CartItemVariantDto => ({
@@ -17,11 +19,24 @@ export class CartMapper {
     attributes: variant.attributes,
   });
 
+  // Images of other variants are never used: they could show the wrong color.
+  static toItemImage = (
+    variant: ProductVariant,
+  ): ProductImageResponseDto | null => {
+    const images = variant.product?.images ?? [];
+    return (
+      ProductMapper.toPrimaryImage(
+        images.filter((i) => i.variant_id === variant.id),
+      ) ?? ProductMapper.toPrimaryImage(images.filter((i) => !i.variant_id))
+    );
+  };
+
   static toItem = (item: CartItem): CartItemResponseDto => ({
     id: item.id,
     cart_id: item.cart_id,
     variant_id: item.variant_id,
     variant: CartMapper.toVariant(item.variant),
+    image: CartMapper.toItemImage(item.variant),
     quantity: item.quantity,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,

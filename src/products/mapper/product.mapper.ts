@@ -69,6 +69,17 @@ export class ProductMapper {
     };
   };
 
+  // Falls back to the first image by sortOrder when none is marked primary.
+  static toPrimaryImage = (
+    images: ProductImage[],
+  ): ProductImageResponseDto | null => {
+    const [first] = [...images].sort(
+      (a, b) =>
+        Number(b.isPrimary) - Number(a.isPrimary) || a.sortOrder - b.sortOrder,
+    );
+    return first ? ProductMapper.toImage(first) : null;
+  };
+
   static toListItem = (entity: Product): ProductListItemDto => ({
     id: entity.id,
     category_id: entity.category_id,
@@ -78,6 +89,7 @@ export class ProductMapper {
     sku: entity.sku,
     status: entity.status,
     isFeatured: entity.isFeatured,
+    image: ProductMapper.toPrimaryImage(entity.images ?? []),
     createdAt: entity.createdAt,
     updatedAt: entity.updatedAt,
   });

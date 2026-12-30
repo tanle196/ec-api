@@ -92,8 +92,41 @@ describe('ProductMapper', () => {
       sku: 'AT',
       status: 'published',
       isFeatured: false,
+      image: {
+        id: 'img-1',
+        variant_id: null,
+        url: 'https://cdn/img.png',
+        alt: null,
+        isPrimary: true,
+        sortOrder: 0,
+      },
       createdAt,
       updatedAt: createdAt,
+    });
+  });
+
+  describe('toListItem image', () => {
+    const image = (id: string, isPrimary: boolean, sortOrder: number) => ({
+      ...product.images[0],
+      id,
+      isPrimary,
+      sortOrder,
+    });
+    const imageIdOf = (images?: unknown[]) =>
+      ProductMapper.toListItem({ ...product, images } as never).image?.id;
+
+    it('prefers the primary image over a lower sortOrder', () => {
+      expect(imageIdOf([image('a', false, 0), image('b', true, 5)])).toBe('b');
+    });
+
+    it('falls back to the lowest sortOrder', () => {
+      expect(imageIdOf([image('a', false, 2), image('b', false, 1)])).toBe('b');
+    });
+
+    it.each([[[]], [undefined]])('is null without images (%p)', (images) => {
+      expect(
+        ProductMapper.toListItem({ ...product, images } as never).image,
+      ).toBeNull();
     });
   });
 });
