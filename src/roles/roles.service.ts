@@ -14,6 +14,7 @@ import { PaginatedResponseDto } from '@/common/dto/pagination.dto';
 import { RoleResponseDto } from './dto/role-response.dto';
 import { RoleListQueryDto } from './dto/role-list-query.dto';
 import { RoleMapper } from './mapper/role.mapper';
+import { ADMIN_ROLES } from './constants/admin-roles';
 
 @Injectable()
 export class RolesService {
@@ -79,8 +80,12 @@ export class RolesService {
   async update(id: string, dto: UpdateRoleDto) {
     const role = await this.findOne(id);
 
-    if (role.name === 'ADMIN') {
-      throw new ForbiddenException('Cannot modify the ADMIN role');
+    if (
+      dto.name !== undefined &&
+      dto.name !== role.name &&
+      ADMIN_ROLES.includes(role.name)
+    ) {
+      throw new ForbiddenException(`Cannot rename the '${role.name}' role`);
     }
 
     if (dto.name !== undefined) role.name = dto.name;
@@ -92,8 +97,8 @@ export class RolesService {
   async remove(id: string) {
     const role = await this.findOne(id);
 
-    if (role.name === 'ADMIN') {
-      throw new ForbiddenException('Cannot delete the ADMIN role');
+    if (ADMIN_ROLES.includes(role.name)) {
+      throw new ForbiddenException(`Cannot delete the '${role.name}' role`);
     }
 
     await this.repo.remove(role);

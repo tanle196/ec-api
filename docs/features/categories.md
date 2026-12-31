@@ -14,7 +14,7 @@
 - If `slug` is not provided on create, it is auto-generated from `name` via `generateUniqueSlug` (Vietnamese-aware slugify + random/counter suffix on collision).
 - On update, if `slug` is explicitly provided and differs from the current slug, uniqueness is re-checked (`ConflictException` on conflict).
 - On update, if `name` changes but `slug` is not explicitly provided, the slug is regenerated from the new name (uniqueness check excludes the category's own id).
-- A category cannot be set as its own parent (`ConflictException`) on update.
+- A category cannot be set as its own parent, or moved under one of its own descendants (`ConflictException`), on update.
 - A category cannot be deleted if it has children (`ConflictException: Cannot delete a category that has children`) — deletion is blocked, not cascaded.
 - `sortOrder` defaults to `0`; `isActive` defaults to `true` on create.
 - Category listing (`findAll`) supports partial, case-insensitive name filter (`ILike`), exact `parent_id` filter, and exact `isActive` filter; results ordered by `sortOrder ASC, createdAt DESC` and paginated (default page 1, limit 20, max limit 100).
@@ -434,6 +434,7 @@ None. TODO: no event emitters (e.g. `EventEmitter2`) found in `src/categories/`;
 - `ConflictException('Slug '<slug>' already exists')` — create/update with a duplicate slug.
 - `NotFoundException('Parent category '<id>' not found')` — create/update referencing a non-existent `parent_id`.
 - `ConflictException('A category cannot be its own parent')` — update with `parent_id === id`.
+- `ConflictException('A category cannot be moved under one of its own subcategories')` — update with a descendant as `parent_id`.
 - `NotFoundException('Category not found')` — `findOne`/`findBySlug` (and any operation built on them: update, uploadImage, removeImage, remove) when the category id/slug doesn't exist.
 - `ConflictException('Cannot delete a category that has children')` — delete attempted on a category with existing children.
 - Image cloud-delete failures (`MediaService.delete`) are caught and logged as warnings, not surfaced to the caller — upload/removal still proceeds.

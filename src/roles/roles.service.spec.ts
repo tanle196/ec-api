@@ -156,14 +156,28 @@ describe('RolesService', () => {
       ).resolves.toEqual(expect.objectContaining({ name: 'support' }));
     });
 
-    it('refuses to modify the ADMIN role', async () => {
-      const { service, repo } = buildService();
-      repo.findOne.mockResolvedValue({ ...role, name: 'ADMIN' });
+    it.each(['super-admin', 'admin'])(
+      'refuses to rename the %s role',
+      async (name) => {
+        const { service, repo } = buildService();
+        repo.findOne.mockResolvedValue({ ...role, name });
 
-      await expect(service.update('role-1', { name: 'x' })).rejects.toThrow(
-        ForbiddenException,
+        await expect(service.update('role-1', { name: 'x' })).rejects.toThrow(
+          ForbiddenException,
+        );
+        expect(repo.save).not.toHaveBeenCalled();
+      },
+    );
+
+    it('still lets the description of an admin role change', async () => {
+      const { service, repo } = buildService();
+      repo.findOne.mockResolvedValue({ ...role, name: 'admin' });
+
+      await expect(
+        service.update('role-1', { name: 'admin', description: 'New' }),
+      ).resolves.toEqual(
+        expect.objectContaining({ name: 'admin', description: 'New' }),
       );
-      expect(repo.save).not.toHaveBeenCalled();
     });
   });
 
@@ -178,15 +192,18 @@ describe('RolesService', () => {
       expect(repo.remove).toHaveBeenCalledWith(role);
     });
 
-    it('refuses to delete the ADMIN role', async () => {
-      const { service, repo } = buildService();
-      repo.findOne.mockResolvedValue({ ...role, name: 'ADMIN' });
+    it.each(['super-admin', 'admin'])(
+      'refuses to delete the %s role',
+      async (name) => {
+        const { service, repo } = buildService();
+        repo.findOne.mockResolvedValue({ ...role, name });
 
-      await expect(service.remove('role-1')).rejects.toThrow(
-        ForbiddenException,
-      );
-      expect(repo.remove).not.toHaveBeenCalled();
-    });
+        await expect(service.remove('role-1')).rejects.toThrow(
+          ForbiddenException,
+        );
+        expect(repo.remove).not.toHaveBeenCalled();
+      },
+    );
   });
 
   it('assignPermissions replaces the role permissions', async () => {

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { AppController } from './app.controller';
@@ -23,6 +23,7 @@ import { MediaModule } from './media/media.module';
 import { BannersModule } from './banners/banners.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { I18nModule } from './i18n/i18n.module';
+import { UniqueViolationFilter } from './common/errors/unique-violation.filter';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { I18nModule } from './i18n/i18n.module';
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    { provide: APP_FILTER, useClass: UniqueViolationFilter },
   ],
 })
 export class AppModule {}
