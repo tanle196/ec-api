@@ -7,10 +7,12 @@ import {
 } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
 import { PostgresErrorCode } from './postgres-error-codes';
+import { uniqueViolationMessage } from './unique-violation-message';
 
 interface PostgresError extends QueryFailedError {
   code: string;
   detail?: string;
+  constraint?: string;
 }
 
 export class ErrorMapper {
@@ -20,7 +22,9 @@ export class ErrorMapper {
 
       switch (dbError.code) {
         case PostgresErrorCode.UniqueViolation:
-          return new ConflictException('Duplicate entry');
+          return new ConflictException(
+            uniqueViolationMessage(dbError.constraint, dbError.detail),
+          );
         case PostgresErrorCode.ForeignKeyViolation:
           return new BadRequestException('Invalid reference');
         case PostgresErrorCode.NotNullViolation:

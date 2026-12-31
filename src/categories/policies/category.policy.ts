@@ -9,6 +9,14 @@ export class CategoryPolicy {
       throw new ConflictException('A category cannot be its own parent');
   }
 
+  /** @param parentAncestorIds ids of every category above the new parent */
+  assertNotUnderDescendant(id: string, parentAncestorIds: string[]): void {
+    if (parentAncestorIds.includes(id))
+      throw new ConflictException(
+        'A category cannot be moved under one of its own subcategories',
+      );
+  }
+
   assertCanDelete(childCount: number): void {
     if (childCount > 0)
       throw new ConflictException('Cannot delete a category that has children');

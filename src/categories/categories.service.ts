@@ -138,6 +138,10 @@ export class CategoriesService {
             `Parent category '${dto.parent_id}' not found`,
           );
         }
+        this.categoryPolicy.assertNotUnderDescendant(
+          id,
+          await this.findAncestorIds(parent),
+        );
       }
     }
 
@@ -205,6 +209,18 @@ export class CategoriesService {
 
     await this.repo.remove(category);
     return { success: true };
+  }
+
+  private async findAncestorIds(category: Category): Promise<string[]> {
+    const ids: string[] = [];
+    let parentId = category.parent_id;
+    // The includes() check stops at loops saved before they were rejected.
+    while (parentId && !ids.includes(parentId)) {
+      ids.push(parentId);
+      const parent = await this.repo.findOne({ where: { id: parentId } });
+      parentId = parent?.parent_id ?? null;
+    }
+    return ids;
   }
 
   private async buildTreeNode(

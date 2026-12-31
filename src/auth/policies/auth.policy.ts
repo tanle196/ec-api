@@ -4,6 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ADMIN_ROLES } from '@/roles/constants/admin-roles';
 import { Identity } from '../entities/identity.entity';
 
 // Business rules for authentication flows. Credential/token verification,
@@ -12,10 +13,8 @@ import { Identity } from '../entities/identity.entity';
 // admin area.
 @Injectable()
 export class AuthPolicy {
-  private static readonly ADMIN_ROLES = ['super-admin', 'admin'];
-
   assertAdminRole(roles: string[]): void {
-    if (!roles.some((role) => AuthPolicy.ADMIN_ROLES.includes(role))) {
+    if (!roles.some((role) => ADMIN_ROLES.includes(role))) {
       throw new ForbiddenException(
         'This account is not allowed to access the admin portal',
       );

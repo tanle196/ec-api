@@ -232,6 +232,44 @@ describe('CategoriesService', () => {
       ).rejects.toThrow(ConflictException);
     });
 
+    it('rejects moving a category under its own grandchild', async () => {
+      const { service, repo } = buildService();
+      repo.findOne
+        .mockResolvedValueOnce({ ...category })
+        .mockResolvedValueOnce({ id: 'grandchild', parent_id: 'child' })
+        .mockResolvedValueOnce({ id: 'child', parent_id: 'cat-1' });
+
+      await expect(
+        service.update('cat-1', { parent_id: 'grandchild' }),
+      ).rejects.toThrow(ConflictException);
+      expect(repo.save).not.toHaveBeenCalled();
+    });
+
+    it('moves a category under an unrelated one', async () => {
+      const { service, repo } = buildService();
+      repo.findOne
+        .mockResolvedValueOnce({ ...category })
+        .mockResolvedValueOnce({ id: 'other', parent_id: 'root' })
+        .mockResolvedValueOnce({ id: 'root', parent_id: null });
+
+      await expect(
+        service.update('cat-1', { parent_id: 'other' }),
+      ).resolves.toEqual(expect.objectContaining({ parent_id: 'other' }));
+    });
+
+    it('does not hang when the new parent is already in a loop', async () => {
+      const { service, repo } = buildService();
+      repo.findOne
+        .mockResolvedValueOnce({ ...category })
+        .mockResolvedValueOnce({ id: 'a', parent_id: 'b' })
+        .mockResolvedValueOnce({ id: 'b', parent_id: 'a' })
+        .mockResolvedValueOnce({ id: 'a', parent_id: 'b' });
+
+      await expect(
+        service.update('cat-1', { parent_id: 'a' }),
+      ).resolves.toEqual(expect.objectContaining({ parent_id: 'a' }));
+    });
+
     it('rejects an unknown parent', async () => {
       const { service, repo } = buildService();
       repo.findOne.mockResolvedValueOnce({ ...category });

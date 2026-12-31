@@ -10,8 +10,7 @@
 ## Business Rules
 
 - Role `name` is unique — `create` throws `ConflictException` if a role with the same `name` already exists (`repo.findOne({ where: { name } })`).
-- The role named exactly `'ADMIN'` (uppercase) cannot be modified (`update`) or deleted (`remove`) — both throw `ForbiddenException('Cannot modify the ADMIN role')` / `('Cannot delete the ADMIN role')`.
-  - **Note**: seed data (`src/database/seeds/role.seed.ts`) creates roles named `super-admin`, `admin`, `member` (lowercase) — none matches the literal string `'ADMIN'`, so this protection currently does not guard any seeded role. TODO: confirm intended casing/target role name with the team.
+- The admin roles (`ADMIN_ROLES` in `src/roles/constants/admin-roles.ts`: `super-admin`, `admin`) cannot be renamed (`update`) or deleted (`remove`) — both throw `ForbiddenException`. `AuthPolicy` uses the same list to decide who may enter the admin portal, so renaming one would lock its users out. Their description and permissions can still change.
 - On `create`, permissions are optional; if `permissions` (array of permission IDs) is provided, only permissions that actually exist (`permissionRepo.find({ where: { id: In(ids) } })`) are attached — unknown IDs are silently dropped, not rejected.
 - `assignPermissions` fully replaces a role's permission set (`role.permissions = permissions`), it does not merge/append; unknown permission IDs are silently dropped (`findBy` returns only matching rows).
 - Every read/update/delete/assign operation first loads the role via `findOne`, which throws `NotFoundException('Role not found')` if the `id` doesn't exist.
@@ -53,12 +52,12 @@ flowchart TD
     I -- yes --> J[Return Role incl. permissions]
 
     E4 --> I
-    E4 --> K{Role.name === 'ADMIN'?}
+    E4 --> K{Renaming an admin role?}
     K -- yes --> Z5[403 Forbidden]
     K -- no --> L[Apply name/description, save]
 
     E5 --> I
-    E5 --> M{Role.name === 'ADMIN'?}
+    E5 --> M{Admin role?}
     M -- yes --> Z6[403 Forbidden]
     M -- no --> N[Remove Role row]
 
@@ -325,14 +324,14 @@ PUT /admin/roles/:id/permissions
 **Update (`PATCH /admin/roles/:id`)**
 1. Guards check auth + `role.update`.
 2. Service calls `findOne` (existence check).
-3. Throws `ForbiddenException` if `role.name === 'ADMIN'`.
+3. Throws `ForbiddenException` if the name of an admin role would change.
 4. Applies `name`/`description` only for fields present in the DTO, saves.
 5. Returns the updated `Role`.
 
 **Delete (`DELETE /admin/roles/:id`)**
 1. Guards check auth + `role.delete`.
 2. Service calls `findOne` (existence check).
-3. Throws `ForbiddenException` if `role.name === 'ADMIN'`.
+3. Throws `ForbiddenException` if it is an admin role.
 4. Removes the row.
 5. Returns `{ success: true }`.
 
@@ -366,8 +365,8 @@ None. TODO: no event emitters (`EventEmitter2`, message queue, etc.) found in `s
 
 - `ConflictException("Role '<name>' already exists")` — `create`, when a role with the same `name` already exists.
 - `NotFoundException('Role not found')` — `findOne`, when no role matches the given `id`; also surfaces through `update`, `remove`, `assignPermissions` (all call `findOne` first).
-- `ForbiddenException('Cannot modify the ADMIN role')` — `update`, when `role.name === 'ADMIN'`.
-- `ForbiddenException('Cannot delete the ADMIN role')` — `remove`, when `role.name === 'ADMIN'`.
+- `ForbiddenException("Cannot rename the '<name>' role")` — `update`, when the name of an admin role would change.
+- `ForbiddenException("Cannot delete the '<name>' role")` — `remove`, for an admin role.
 - Implicit `401 Unauthorized` — from `JwtAuthGuard` when the request lacks a valid bearer token (enforced by the guard, not explicit in controller/service code).
 - Implicit `403 Forbidden` — from `PermissionsGuard` when the authenticated user lacks the required permission string for the endpoint.
 - DTO validation errors (`class-validator`: missing/empty `name`, non-UUID entries in `permissions`/`permissionIds`, wrong types) — produce NestJS's default `400 Bad Request` via the global validation pipe (not explicit in this module's code).
@@ -397,7 +396,6 @@ None. TODO: no event emitters (`EventEmitter2`, message queue, etc.) found in `s
   - `admin` — assigned a curated subset (users, categories, products, orders, payments, reviews, addresses, carts, wishlists, discounts, banners, media full/partial CRUD; only `role.read` and `permission.read` — explicitly **not** given create/update/delete on roles or permissions, reserved for `super-admin`).
   - `member` — assigned only `user.read`.
   - Re-running the seed updates `description`/`permissions` on existing roles by name rather than duplicating them.
-- The ADMIN-role protection in `RolesService` (`update`/`remove`) checks for the literal name `'ADMIN'` (uppercase), which does not match any seeded role name (`super-admin`, `admin`, `member` are lowercase) — this guard is effectively dead in the current seed data. TODO: confirm with the team whether the check should target `'super-admin'` (or be case-insensitive).
 - `RoleResponseDto`/`RolePaginatedResponseDto` are Swagger typing artifacts; `findOne`, `update`, `remove`, `assignPermissions` all return the raw TypeORM `Role` entity (no explicit `RoleMapper`/`plainToInstance` step), so any additional entity fields (e.g. `users` relation, if loaded) could technically be present on the response beyond what's declared in the DTO. TODO: confirm whether global serialization (e.g. `ClassSerializerInterceptor`) strips undeclared fields.
 - `findAll` is the only method in `RolesService` that manually maps to plain objects matching `RoleResponseDto` shape; it does not use `RoleMapper` either.
 - `GET /admin/permissions/all` (`AdminPermissionsController.findAllRaw`, `permission.read`) returns the full unpaginated permission list — intended for populating a role/permission-assignment UI; it is a `permissions.service.findAllRaw()` call unrelated to role-specific logic but directly supports the "assign permissions to role" workflow described here.

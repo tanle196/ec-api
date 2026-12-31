@@ -71,6 +71,10 @@ export const VI_MESSAGES: ReadonlyArray<readonly [en: string, vi: string]> = [
     'Danh mục không thể là danh mục cha của chính nó',
   ],
   [
+    'A category cannot be moved under one of its own subcategories',
+    'Không thể chuyển danh mục vào danh mục con của chính nó',
+  ],
+  [
     'Cannot delete a category that has children',
     'Không thể xóa danh mục đang có danh mục con',
   ],
@@ -344,8 +348,8 @@ export const VI_MESSAGES: ReadonlyArray<readonly [en: string, vi: string]> = [
   // ── Roles / permissions ───────────────────────────────────────────────
   ['Cannot delete a system permission', 'Không thể xóa quyền hệ thống'],
   ['Cannot modify a system permission', 'Không thể sửa quyền hệ thống'],
-  ['Cannot delete the ADMIN role', 'Không thể xóa vai trò ADMIN'],
-  ['Cannot modify the ADMIN role', 'Không thể sửa vai trò ADMIN'],
+  ["Cannot delete the '{name}' role", "Không thể xóa vai trò '{name}'"],
+  ["Cannot rename the '{name}' role", "Không thể đổi tên vai trò '{name}'"],
   ['Permission already exists', 'Quyền đã tồn tại'],
   ['Permission deleted', 'Đã xóa quyền'],
   ['Permission denied', 'Không có quyền thực hiện'],

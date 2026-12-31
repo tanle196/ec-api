@@ -32,11 +32,11 @@ Hai request gần như đồng thời (bấm "Lưu" 2 lần, 2 admin tạo cùng
 
 **Hướng sửa**
 
-- [ ] Bắt `QueryFailedError` mã `23505` để trả 409. Chọn một trong hai:
+- [x] Bắt `QueryFailedError` mã `23505` để trả 409. Chọn một trong hai:
   - Exception filter toàn cục dùng `ErrorMapper`. Cách này nhanh, nhưng message chung chung (`Duplicate entry`).
   - Bắt trong từng service và map theo tên constraint (`error.constraint`) để giữ message cụ thể như hiện tại (`SKU 'X' already exists`).
-- [ ] Giữ bước `findOne` kiểm tra trước để có message thân thiện trong đa số trường hợp. Unique constraint là lớp chặn cuối khi có race.
-- [ ] Thêm test cho trường hợp `save` ném lỗi `23505` thì trả `ConflictException`.
+- [x] Giữ bước `findOne` kiểm tra trước để có message thân thiện trong đa số trường hợp. Unique constraint là lớp chặn cuối khi có race.
+- [x] Thêm test cho trường hợp `save` ném lỗi `23505` thì trả `ConflictException`.
 
 **Lưu ý:** việc này đổi status code API trả về (500 thành 409), cần báo client/frontend.
 
@@ -44,5 +44,5 @@ Hai request gần như đồng thời (bấm "Lưu" 2 lần, 2 admin tạo cùng
 
 `CategoryPolicy.assertNotOwnParent` chỉ chặn trường hợp category tự làm cha của chính nó. Nó vẫn cho chọn một category con/cháu làm cha, tạo vòng lặp A → B → A. Khi đó `findTree` (đệ quy `buildTreeNode`) không bao giờ thấy các category trong vòng lặp, vì không có category nào trong đó là root.
 
-- [ ] Khi đổi `parent_id`, duyệt ngược chuỗi cha của parent mới. Nếu gặp chính `id` thì reject.
-- [ ] Thêm test cho trường hợp cha là con/cháu.
+- [x] Khi đổi `parent_id`, duyệt ngược chuỗi cha của parent mới. Nếu gặp chính `id` thì reject.
+- [x] Thêm test cho trường hợp cha là con/cháu.
