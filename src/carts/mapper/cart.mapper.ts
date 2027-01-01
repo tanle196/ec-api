@@ -35,6 +35,7 @@ export class CartMapper {
     id: item.id,
     cart_id: item.cart_id,
     variant_id: item.variant_id,
+    productName: item.variant.product?.name ?? item.variant.name,
     variant: CartMapper.toVariant(item.variant),
     image: CartMapper.toItemImage(item.variant),
     quantity: item.quantity,
