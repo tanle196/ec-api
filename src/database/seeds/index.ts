@@ -17,6 +17,16 @@ import { seedDiscounts } from './discount.seed';
 import { seedBanners } from './banner.seed';
 
 async function main() {
+  // Env files are loaded by the data-source import above.
+  if (process.env.SKIP_SEED === 'true') {
+    console.log('SKIP_SEED=true, skipping seed.');
+    return;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Refusing to seed sample data: NODE_ENV=production.');
+    process.exit(1);
+  }
+
   console.log('Connecting to database...');
   await AppDataSource.initialize();
   console.log('Connected.\n');
