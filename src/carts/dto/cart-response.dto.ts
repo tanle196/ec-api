@@ -19,6 +19,7 @@ export class CartItemResponseDto {
   @ApiProperty() id!: string;
   @ApiProperty() cart_id!: string;
   @ApiProperty() variant_id!: string;
+  @ApiProperty() productName!: string;
   @ApiProperty({ type: CartItemVariantDto }) variant!: CartItemVariantDto;
   @ApiProperty({
     type: ProductImageResponseDto,

@@ -16,7 +16,7 @@ describe('CartMapper', () => {
       id: 'item-1',
       cart_id: 'cart-1',
       variant_id: 'v-1',
-      variant: { id: 'v-1', name: 'Black', product: { images } },
+      variant: { id: 'v-1', name: 'Black', product: { name: 'Mug', images } },
       quantity: 2,
     } as never);
 
@@ -41,6 +41,13 @@ describe('CartMapper', () => {
 
   it('never uses the image of another variant', () => {
     expect(itemWith([image('other', 'v-2', true)]).image).toBeNull();
+  });
+
+  it('names the product, not only the variant', () => {
+    const result = itemWith();
+
+    expect(result.productName).toBe('Mug');
+    expect(result.variant.name).toBe('Black');
   });
 
   it('is null without images and does not expose the product', () => {
